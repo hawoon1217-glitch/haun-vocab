@@ -844,6 +844,102 @@ html, body {
   height: 140px;
 }
 
+/* Quiz progress + round result */
+.quiz-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.quiz-progress {
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.quiz-streak {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.result-card {
+  gap: 20px;
+}
+
+.result-body {
+  text-align: center;
+  padding: 14px 0 6px;
+}
+
+.result-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.result-score {
+  margin: 10px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-missed {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--surface-alt);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.result-missed-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hard);
+}
+
+.result-missed-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.result-missed-list b {
+  color: var(--ink);
+}
+
+.result-missed-list span {
+  color: var(--muted);
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-restart {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
 @media (min-width: 640px) {
   .word-list {
     display: grid;
@@ -958,7 +1054,10 @@ html, body {
     <div class="quiz-card" id="quizMeaningCard">
       <div class="card-top">
         <span class="day-badge" id="quizBadge">복습 퀴즈</span>
-        <span id="quizScore" style="font-size:14px; font-weight:700; color:var(--muted);">연속 0개</span>
+        <span class="quiz-meta">
+          <span class="quiz-progress" id="quizProgress">1 / 5</span>
+          <span class="quiz-streak" id="quizScore">연속 0개</span>
+        </span>
       </div>
       <div class="card-center" style="padding:10px 0 4px;">
         <p class="word-en" id="quizWord">cozy</p>
@@ -975,7 +1074,10 @@ html, body {
     <div class="quiz-card hidden" id="quizSpellingCard">
       <div class="card-top">
         <span class="day-badge" id="spellBadge">Day 1 · 스펠링</span>
-        <span id="spellScore" style="font-size:14px; font-weight:700; color:var(--muted);">연속 0개</span>
+        <span class="quiz-meta">
+          <span class="quiz-progress" id="spellProgress">1 / 5</span>
+          <span class="quiz-streak" id="spellScore">연속 0개</span>
+        </span>
       </div>
       <div class="card-center" style="padding:10px 0 4px;">
         <p class="word-ko" id="spellKo">포근한, 아늑한</p>
@@ -994,6 +1096,24 @@ html, body {
       <div class="quiz-feedback spell-feedback hidden" id="spellFeedback" aria-live="polite"></div>
       <button type="button" class="btn hidden" id="btnNextSpell" style="background:var(--accent); color:var(--accent-ink); border-color:var(--accent);">다음 문제</button>
       <div class="spell-space" aria-hidden="true"></div>
+    </div>
+
+    <div class="quiz-card result-card hidden" id="quizResultCard">
+      <div class="card-top">
+        <span class="day-badge" id="resultBadge">Day 1 · 뜻 퀴즈</span>
+      </div>
+      <div class="result-body">
+        <p class="result-title">한 바퀴 완료!</p>
+        <p class="result-score" id="resultScore">5 / 5 정답</p>
+        <div class="result-missed hidden" id="resultMissed">
+          <p class="result-missed-title">다시 볼 단어</p>
+          <ul class="result-missed-list" id="resultMissedList"></ul>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button type="button" class="btn btn-hard hidden" id="btnRetryWrong">틀린 것만 다시</button>
+        <button type="button" class="btn result-restart" id="btnRetryAll">전체 다시 섞기</button>
+      </div>
     </div>
   </section>
 
@@ -1079,6 +1199,14 @@ let quizAnswered = false;
 let quizMode = "meaning";
 let currentSpellWord = null;
 let spellAnswered = false;
+
+// Non-repeating shuffle queue for one round (selected Day × current quiz mode).
+let quizQueue = [];        // word ids in the order they appear this round
+let quizPos = -1;          // index of the current question in quizQueue
+let quizCorrectCount = 0;  // correct answers in this round
+let quizWrongIds = [];     // missed word ids in this round
+let quizRoundActive = false;
+let quizRoundKey = "";
 
 /* ---------- One shared audio player for every listen button ---------- */
 const audioEl = new Audio();
@@ -1190,12 +1318,16 @@ function applyDayChange(val) {
   stopAudio();
   currentQuizWord = null;
   currentSpellWord = null;
+  quizAnswered = false;
+  spellAnswered = false;
+  quizRoundActive = false;
+  quizQueue = [];
+  quizPos = -1;
+  quizRoundKey = "";
+  hideQuizResult();
   renderDayChips();
   renderQuizDayChips();
-  if (activeTab === "quiz") {
-    if (quizMode === "meaning") nextQuiz();
-    else nextSpelling();
-  }
+  if (activeTab === "quiz") beginRound(getQuizWords().map(w => w.id));
 }
 
 // Words available to the quiz: only the currently selected Day (or all words for "전체 Day").
@@ -1205,17 +1337,105 @@ function getQuizWords() {
   return WORDS.filter(w => w.day === d);
 }
 
-// Pick the quiz target inside the selected Day: prefer not-yet-done words,
-// and if every word of that Day is done, review from the whole Day again.
-function pickQuizTarget(prevId) {
-  const scope = getQuizWords();
-  const unlearned = scope.filter(w => getStatus(w.id) !== "done");
-  let pool = unlearned.length >= 1 ? unlearned : scope;
-  if (pool.length > 1 && prevId) {
-    const withoutPrev = pool.filter(w => w.id !== prevId);
-    if (withoutPrev.length) pool = withoutPrev;
+function wordById(id) {
+  for (let i = 0; i < WORDS.length; i++) if (WORDS[i].id === id) return WORDS[i];
+  return null;
+}
+
+// Fisher-Yates shuffle (returns a new array, leaves the input untouched).
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
   }
-  return pool[Math.floor(Math.random() * pool.length)];
+  return a;
+}
+
+function quizKey() {
+  return `${selectedDay}|${quizMode}`;
+}
+
+function hideQuizResult() {
+  el("quizResultCard").classList.add("hidden");
+}
+
+function showActiveQuizCard() {
+  hideQuizResult();
+  el("quizMeaningCard").classList.toggle("hidden", quizMode !== "meaning");
+  el("quizSpellingCard").classList.toggle("hidden", quizMode !== "spelling");
+}
+
+// Start a fresh round: every word in `ids` appears exactly once, in shuffled order.
+function beginRound(ids) {
+  const words = ids.map(wordById).filter(Boolean);
+  quizQueue = shuffle(words).map(w => w.id);
+  quizPos = -1;
+  quizCorrectCount = 0;
+  quizWrongIds = [];
+  quizRoundActive = true;
+  quizRoundKey = quizKey();
+  currentQuizWord = null;
+  currentSpellWord = null;
+  quizAnswered = false;
+  spellAnswered = false;
+  showActiveQuizCard();
+  if (quizMode === "meaning") nextQuiz();
+  else nextSpelling();
+}
+
+function startFullRound() {
+  beginRound(getQuizWords().map(w => w.id));
+}
+
+function startWrongRound() {
+  const ids = quizWrongIds.slice();
+  if (!ids.length) return;
+  beginRound(ids);
+}
+
+function ensureQuizRound() {
+  if (quizRoundActive && quizRoundKey === quizKey()) return;
+  beginRound(getQuizWords().map(w => w.id));
+}
+
+function finishRound() {
+  quizRoundActive = false;
+  currentQuizWord = null;
+  currentSpellWord = null;
+  quizAnswered = false;
+  spellAnswered = false;
+  stopAudio();
+
+  const dayLabel = selectedDay === "all" ? "전체 Day" : `Day ${selectedDay}`;
+  el("resultBadge").textContent = `${dayLabel} · ${quizMode === "meaning" ? "뜻 퀴즈" : "스펠링"}`;
+  el("resultScore").textContent = `${quizCorrectCount} / ${quizQueue.length} 정답`;
+
+  const missedWrap = el("resultMissed");
+  const missedList = el("resultMissedList");
+  missedList.innerHTML = "";
+  if (quizWrongIds.length) {
+    quizWrongIds.forEach(id => {
+      const w = wordById(id);
+      if (!w) return;
+      const li = document.createElement("li");
+      const b = document.createElement("b");
+      b.textContent = w.en;
+      const s = document.createElement("span");
+      s.textContent = " " + w.ko;
+      li.appendChild(b);
+      li.appendChild(s);
+      missedList.appendChild(li);
+    });
+    missedWrap.classList.remove("hidden");
+  } else {
+    missedWrap.classList.add("hidden");
+  }
+  el("btnRetryWrong").classList.toggle("hidden", quizWrongIds.length === 0);
+
+  el("quizMeaningCard").classList.add("hidden");
+  el("quizSpellingCard").classList.add("hidden");
+  el("quizResultCard").classList.remove("hidden");
 }
 
 function renderDeck() {
@@ -1298,22 +1518,23 @@ function updateScoreDisplays() {
 }
 
 function nextQuiz() {
+  if (!quizRoundActive) { ensureQuizRound(); return; }
+  if (quizPos >= quizQueue.length - 1) { finishRound(); return; }
+  quizPos++;
+  const target = wordById(quizQueue[quizPos]);
+  if (!target) { finishRound(); return; }
+  currentQuizWord = target;
   quizAnswered = false;
   el("quizFeedback").classList.add("hidden");
   el("btnNextQuiz").classList.add("hidden");
 
-  const prev = currentQuizWord;
-  const target = pickQuizTarget(prev ? prev.id : null);
-  currentQuizWord = target;
-
   // Distractors always come from all words, so a Day with fewer than 4 words still has 4 options.
-  const distractors = WORDS
-    .filter(w => w.id !== target.id)
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 3);
-  const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+  const distractors = shuffle(WORDS.filter(w => w.id !== target.id)).slice(0, 3);
+  const options = shuffle([target, ...distractors]);
 
   el("quizBadge").textContent = `Day ${target.day} · 복습 퀴즈`;
+  el("quizProgress").textContent = `${quizPos + 1} / ${quizQueue.length}`;
+  el("btnNextQuiz").textContent = quizPos === quizQueue.length - 1 ? "결과 보기" : "다음 문제";
   updateScoreDisplays();
   el("quizWord").textContent = target.en;
   el("quizPron").textContent = target.pron;
@@ -1331,10 +1552,12 @@ function nextQuiz() {
       if (ok) {
         btn.classList.add("correct");
         quizStreak++;
+        quizCorrectCount++;
         setStatus(target.id, "done");
       } else {
         btn.classList.add("wrong");
         quizStreak = 0;
+        quizWrongIds.push(target.id);
         setStatus(target.id, "hard");
         [...box.children].forEach((c, idx) => {
           if (options[idx].id === target.id) c.classList.add("correct");
@@ -1367,7 +1590,12 @@ function makeSpellHint(word) {
 }
 
 function nextSpelling() {
-  const prev = currentSpellWord;
+  if (!quizRoundActive) { ensureQuizRound(); return; }
+  if (quizPos >= quizQueue.length - 1) { finishRound(); return; }
+  quizPos++;
+  const target = wordById(quizQueue[quizPos]);
+  if (!target) { finishRound(); return; }
+  currentSpellWord = target;
   spellAnswered = false;
   const fb = el("spellFeedback");
   fb.classList.add("hidden");
@@ -1383,12 +1611,11 @@ function nextSpelling() {
   input.classList.remove("correct", "wrong");
   el("btnSpellCheck").disabled = false;
 
-  const target = pickQuizTarget(prev ? prev.id : null);
-  currentSpellWord = target;
-
   el("spellBadge").textContent = `Day ${target.day} · 스펠링`;
+  el("spellProgress").textContent = `${quizPos + 1} / ${quizQueue.length}`;
   el("spellKo").textContent = target.ko;
   el("spellPos").textContent = target.pos;
+  el("btnNextSpell").textContent = quizPos === quizQueue.length - 1 ? "결과 보기" : "다음 문제";
   updateScoreDisplays();
 }
 
@@ -1411,9 +1638,11 @@ function checkSpelling() {
 
   if (ok) {
     quizStreak++;
+    quizCorrectCount++;
     setStatus(target.id, "done");
   } else {
     quizStreak = 0;
+    quizWrongIds.push(target.id);
     setStatus(target.id, "hard");
   }
   updateScoreDisplays();
@@ -1436,18 +1665,19 @@ function checkSpelling() {
 }
 
 function setQuizMode(mode) {
+  const changed = mode !== quizMode;
   quizMode = mode;
   el("modeMeaning").classList.toggle("active", mode === "meaning");
   el("modeSpelling").classList.toggle("active", mode === "spelling");
   el("modeMeaning").setAttribute("aria-selected", mode === "meaning" ? "true" : "false");
   el("modeSpelling").setAttribute("aria-selected", mode === "spelling" ? "true" : "false");
-  el("quizMeaningCard").classList.toggle("hidden", mode !== "meaning");
-  el("quizSpellingCard").classList.toggle("hidden", mode !== "spelling");
   stopAudio();
-  if (mode === "meaning") {
-    if (!currentQuizWord) nextQuiz();
-  } else {
-    if (!currentSpellWord) nextSpelling();
+  if (changed) {
+    // Switching between 뜻 퀴즈 and 스펠링 always starts a clean new round queue.
+    quizRoundActive = false;
+    beginRound(getQuizWords().map(w => w.id));
+  } else if (quizRoundActive) {
+    showActiveQuizCard();
   }
   updateScoreDisplays();
 }
@@ -1578,8 +1808,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     el("viewList").classList.toggle("hidden", activeTab !== "list");
     stopAudio();
     if (activeTab === "quiz") {
-      if (quizMode === "meaning" && !currentQuizWord) nextQuiz();
-      if (quizMode === "spelling" && !currentSpellWord) nextSpelling();
+      ensureQuizRound();
       updateScoreDisplays();
     }
     if (activeTab === "list") renderList();
@@ -1588,6 +1817,8 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 });
 
 el("btnNextQuiz").onclick = nextQuiz;
+el("btnRetryAll").onclick = startFullRound;
+el("btnRetryWrong").onclick = startWrongRound;
 
 // Init
 updateProgress();
