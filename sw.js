@@ -1,0 +1,120 @@
+// 하운의 하루 영단어 — Service Worker
+// 새 단어나 오디오를 배포할 때는 아래 SW_VERSION만 올리면 오래된 캐시가 자동 정리되고 새 버전이 받아집니다.
+// localStorage의 학습 기록(w_*)은 서비스워커가 건드리지 않습니다.
+
+const SW_VERSION = "v1";
+const CACHE_NAME = "haun-vocab-" + SW_VERSION;
+
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png",
+  "./audio/d1_cozy.mp3",
+  "./audio/d1_cozy_ex.mp3",
+  "./audio/d1_figure_out.mp3",
+  "./audio/d1_figure_out_ex.mp3",
+  "./audio/d1_mess_up.mp3",
+  "./audio/d1_mess_up_ex.mp3",
+  "./audio/d1_stain.mp3",
+  "./audio/d1_stain_ex.mp3",
+  "./audio/d1_worth_it.mp3",
+  "./audio/d1_worth_it_ex.mp3",
+  "./audio/d2_decide.mp3",
+  "./audio/d2_decide_ex.mp3",
+  "./audio/d2_handle.mp3",
+  "./audio/d2_handle_ex.mp3",
+  "./audio/d2_notice.mp3",
+  "./audio/d2_notice_ex.mp3",
+  "./audio/d2_recommend.mp3",
+  "./audio/d2_recommend_ex.mp3",
+  "./audio/d2_remind.mp3",
+  "./audio/d2_remind_ex.mp3",
+  "./audio/d3_annoying.mp3",
+  "./audio/d3_annoying_ex.mp3",
+  "./audio/d3_awkward.mp3",
+  "./audio/d3_awkward_ex.mp3",
+  "./audio/d3_exhausted.mp3",
+  "./audio/d3_exhausted_ex.mp3",
+  "./audio/d3_picky.mp3",
+  "./audio/d3_picky_ex.mp3",
+  "./audio/d3_relieved.mp3",
+  "./audio/d3_relieved_ex.mp3",
+  "./audio/d4_cancel.mp3",
+  "./audio/d4_cancel_ex.mp3",
+  "./audio/d4_depends.mp3",
+  "./audio/d4_depends_ex.mp3",
+  "./audio/d4_make_sense.mp3",
+  "./audio/d4_make_sense_ex.mp3",
+  "./audio/d4_prefer.mp3",
+  "./audio/d4_prefer_ex.mp3",
+  "./audio/d4_rush.mp3",
+  "./audio/d4_rush_ex.mp3"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(ASSETS.map(async url => {
+      try {
+        await cache.add(new Request(url, { cache: "reload" }));
+      } catch (e) {
+        // one missing file must not break the whole install
+      }
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(k => k.indexOf("haun-vocab-") === 0 && k !== CACHE_NAME)
+        .map(k => caches.delete(k))
+    );
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  // Page navigation: network first, fall back to the cached page when offline
+  if (req.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        const cache = await caches.open(CACHE_NAME);
+        cache.put("./index.html", fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (e) {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match("./index.html")) || (await cache.match("./")) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Everything else (audio, icons, manifest): cache first, then network
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(req, { ignoreSearch: true });
+    if (cached) return cached;
+    try {
+      const fresh = await fetch(req);
+      if (fresh && fresh.ok) cache.put(req, fresh.clone()).catch(() => {});
+      return fresh;
+    } catch (e) {
+      return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+    }
+  })());
+});
