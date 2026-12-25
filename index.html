@@ -947,6 +947,9 @@ html, body {
 
   <!-- Quiz View -->
   <section id="viewQuiz" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+    <div class="strip-wrap">
+      <div class="chips" id="quizDayChips" aria-label="퀴즈 Day 선택"></div>
+    </div>
     <div class="quiz-mode" role="tablist" aria-label="퀴즈 모드 선택">
       <button type="button" class="mode-btn active" id="modeMeaning" data-mode="meaning" role="tab" aria-selected="true">뜻 퀴즈</button>
       <button type="button" class="mode-btn" id="modeSpelling" data-mode="spelling" role="tab" aria-selected="false">스펠링</button>
@@ -1153,17 +1156,66 @@ function renderDayChips() {
     b.className = "chip" + (String(selectedDay) === String(val) ? " active" : "");
     b.textContent = label;
     b.onclick = () => {
-      selectedDay = val;
+      applyDayChange(val);
       currentIndex = 0;
       isFlipped = false;
-      stopAudio();
-      renderDayChips();
       renderDeck();
     };
     return b;
   };
   wrap.appendChild(makeChip("all", "전체 Day"));
   ALL_DAYS.forEach(d => wrap.appendChild(makeChip(d, `Day ${d}`)));
+}
+
+function renderQuizDayChips() {
+  const wrap = el("quizDayChips");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  const makeChip = (val, label) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (String(selectedDay) === String(val) ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => applyDayChange(val);
+    return b;
+  };
+  wrap.appendChild(makeChip("all", "전체 Day"));
+  ALL_DAYS.forEach(d => wrap.appendChild(makeChip(d, `Day ${d}`)));
+}
+
+// Day selection is shared by the card deck and the quiz tab (meaning quiz + spelling).
+// Changing it anywhere restarts the quiz question from the newly selected Day.
+function applyDayChange(val) {
+  selectedDay = val;
+  stopAudio();
+  currentQuizWord = null;
+  currentSpellWord = null;
+  renderDayChips();
+  renderQuizDayChips();
+  if (activeTab === "quiz") {
+    if (quizMode === "meaning") nextQuiz();
+    else nextSpelling();
+  }
+}
+
+// Words available to the quiz: only the currently selected Day (or all words for "전체 Day").
+function getQuizWords() {
+  if (selectedDay === "all") return WORDS;
+  const d = Number(selectedDay);
+  return WORDS.filter(w => w.day === d);
+}
+
+// Pick the quiz target inside the selected Day: prefer not-yet-done words,
+// and if every word of that Day is done, review from the whole Day again.
+function pickQuizTarget(prevId) {
+  const scope = getQuizWords();
+  const unlearned = scope.filter(w => getStatus(w.id) !== "done");
+  let pool = unlearned.length >= 1 ? unlearned : scope;
+  if (pool.length > 1 && prevId) {
+    const withoutPrev = pool.filter(w => w.id !== prevId);
+    if (withoutPrev.length) pool = withoutPrev;
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function renderDeck() {
@@ -1250,11 +1302,11 @@ function nextQuiz() {
   el("quizFeedback").classList.add("hidden");
   el("btnNextQuiz").classList.add("hidden");
 
-  const unlearned = WORDS.filter(w => getStatus(w.id) !== "done");
-  const pool = unlearned.length >= 2 ? unlearned : WORDS;
-  const target = pool[Math.floor(Math.random() * pool.length)];
+  const prev = currentQuizWord;
+  const target = pickQuizTarget(prev ? prev.id : null);
   currentQuizWord = target;
 
+  // Distractors always come from all words, so a Day with fewer than 4 words still has 4 options.
   const distractors = WORDS
     .filter(w => w.id !== target.id)
     .sort(() => Math.random() - 0.5)
@@ -1331,13 +1383,7 @@ function nextSpelling() {
   input.classList.remove("correct", "wrong");
   el("btnSpellCheck").disabled = false;
 
-  const unlearned = WORDS.filter(w => getStatus(w.id) !== "done");
-  let pool = unlearned.length >= 2 ? unlearned : WORDS;
-  if (pool.length > 1 && prev) {
-    const withoutPrev = pool.filter(w => w.id !== prev.id);
-    if (withoutPrev.length) pool = withoutPrev;
-  }
-  const target = pool[Math.floor(Math.random() * pool.length)];
+  const target = pickQuizTarget(prev ? prev.id : null);
   currentSpellWord = target;
 
   el("spellBadge").textContent = `Day ${target.day} · 스펠링`;
@@ -1546,6 +1592,7 @@ el("btnNextQuiz").onclick = nextQuiz;
 // Init
 updateProgress();
 renderDayChips();
+renderQuizDayChips();
 renderDeck();
 updateScoreDisplays();
 
