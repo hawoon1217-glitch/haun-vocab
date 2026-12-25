@@ -2,7 +2,7 @@
 // 새 단어나 오디오를 배포할 때는 아래 SW_VERSION만 올리면 오래된 캐시가 자동 정리되고 새 버전이 받아집니다.
 // localStorage의 학습 기록(w_*)은 서비스워커가 건드리지 않습니다.
 
-const SW_VERSION = "v2";
+const SW_VERSION = "v3";
 const CACHE_NAME = "haun-vocab-" + SW_VERSION;
 
 const ASSETS = [
@@ -88,11 +88,13 @@ self.addEventListener("fetch", event => {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // Page navigation: network first, fall back to the cached page when offline
+  // Page navigation: always ask the network (bypass the browser HTTP cache, which GitHub Pages
+  // keeps for 10 minutes), so a new SW_VERSION reaches the page right away. Fall back to the
+  // cached page when offline.
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: "no-store" });
         const cache = await caches.open(CACHE_NAME);
         cache.put("./index.html", fresh.clone()).catch(() => {});
         return fresh;

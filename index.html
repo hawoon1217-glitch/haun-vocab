@@ -1599,6 +1599,15 @@ updateScoreDisplays();
 /* ---------- Service worker (web PWA only; silently skipped inside the mini-app) ---------- */
 try {
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    // When a newer sw.js (bumped SW_VERSION) takes over an already-open app, reload once
+    // so the new page is shown right away. The first-ever install (no controller) does not reload.
+    const hadController = !!navigator.serviceWorker.controller;
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swReloaded || !hadController) return;
+      swReloaded = true;
+      try { location.reload(); } catch (e) {}
+    });
     window.addEventListener("load", function () {
       try {
         navigator.serviceWorker.register("./sw.js").catch(function () {});
