@@ -2,7 +2,7 @@
 // 새 단어나 오디오를 배포할 때는 아래 SW_VERSION만 올리면 오래된 캐시가 자동 정리되고 새 버전이 받아집니다.
 // localStorage의 학습 기록(w_*)은 서비스워커가 건드리지 않습니다.
 
-const SW_VERSION = "v5";
+const SW_VERSION = "v6";
 const CACHE_NAME = "haun-vocab-" + SW_VERSION;
 
 const ASSETS = [
@@ -71,7 +71,27 @@ const ASSETS = [
   "./audio/d5_fix.mp3",
   "./audio/d5_fix_ex.mp3",
   "./audio/d5_pick_up.mp3",
-  "./audio/d5_pick_up_ex.mp3"
+  "./audio/d5_pick_up_ex.mp3",
+  "./audio/d6_slippery.mp3",
+  "./audio/d6_slippery_ex.mp3",
+  "./audio/d6_lazy.mp3",
+  "./audio/d6_lazy_ex.mp3",
+  "./audio/d6_spoiler.mp3",
+  "./audio/d6_spoiler_ex.mp3",
+  "./audio/d6_ending.mp3",
+  "./audio/d6_ending_ex.mp3",
+  "./audio/d6_stay_in.mp3",
+  "./audio/d6_stay_in_ex.mp3",
+  "./audio/d6_blanket.mp3",
+  "./audio/d6_blanket_ex.mp3",
+  "./audio/d6_borrow.mp3",
+  "./audio/d6_borrow_ex.mp3",
+  "./audio/d6_quiet.mp3",
+  "./audio/d6_quiet_ex.mp3",
+  "./audio/d6_guess.mp3",
+  "./audio/d6_guess_ex.mp3",
+  "./audio/d6_look_forward.mp3",
+  "./audio/d6_look_forward_ex.mp3"
 ];
 
 self.addEventListener("install", event => {
