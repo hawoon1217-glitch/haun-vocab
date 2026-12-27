@@ -940,6 +940,33 @@ html, body {
   border-color: var(--accent);
 }
 
+/* Short notice (e.g. an audio file that is not in this copy of the app) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 8px);
+  max-width: calc(100vw - 32px);
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 30;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 @media (min-width: 640px) {
   .word-list {
     display: grid;
@@ -1124,6 +1151,8 @@ html, body {
   </section>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <nav class="tabs" aria-label="화면 이동">
   <button class="tab-btn active" data-tab="deck">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -1191,7 +1220,19 @@ const WORDS = [
   { id: "d6_borrow", day: 6, en: "borrow", pron: "바로우", pos: "동사", ko: "빌리다", exEn: "Can I borrow this book?", exKo: "이 책 좀 빌릴 수 있어?" },
   { id: "d6_quiet", day: 6, en: "quiet", pron: "콰이어트", pos: "형용사", ko: "조용한", exEn: "It's so quiet this morning.", exKo: "오늘 아침 엄청 조용하네." },
   { id: "d6_guess", day: 6, en: "guess", pron: "게스", pos: "동사", ko: "추측하다, 맞혀 보다", exEn: "I guess you're right.", exKo: "네 말이 맞는 것 같아." },
-  { id: "d6_look_forward", day: 6, en: "look forward to", pron: "룩 포워드 투", pos: "표현", ko: "~을 기대하다", exEn: "I look forward to the match!", exKo: "오늘 경기 진짜 기대돼!" }
+  { id: "d6_look_forward", day: 6, en: "look forward to", pron: "룩 포워드 투", pos: "표현", ko: "~을 기대하다", exEn: "I look forward to the match!", exKo: "오늘 경기 진짜 기대돼!" },
+
+  // Day 7 (2026-12-28 월요일 오늘의 영단어!)
+  { id: "d7_commute", day: 7, en: "commute", pron: "커뮤트", pos: "동사/명사", ko: "출퇴근하다, 통근", exEn: "My commute takes about forty minutes.", exKo: "출퇴근하는 데 40분 정도 걸려." },
+  { id: "d7_drowsy", day: 7, en: "drowsy", pron: "드라우지", pos: "형용사", ko: "나른한, 꾸벅꾸벅 졸린", exEn: "I feel a little drowsy this morning.", exKo: "오늘 아침에 좀 졸리고 나른해." },
+  { id: "d7_bundle_up", day: 7, en: "bundle up", pron: "번들 업", pos: "동사구", ko: "따뜻하게 껴입다", exEn: "Bundle up before you go out.", exKo: "나가기 전에 따뜻하게 껴입어." },
+  { id: "d7_leftover", day: 7, en: "leftover", pron: "레프트오버", pos: "형용사/명사", ko: "남은, 남은 음식", exEn: "I had leftover chicken for dinner.", exKo: "저녁으로 남은 치킨을 먹었어." },
+  { id: "d7_errand", day: 7, en: "errand", pron: "에런드", pos: "명사", ko: "볼일, 심부름", exEn: "I have a quick errand to run.", exKo: "잠깐 다녀올 볼일이 있어." },
+  { id: "d7_wrap_up", day: 7, en: "wrap up", pron: "랩 업", pos: "동사구", ko: "마무리하다, 끝내다", exEn: "Let's wrap up this year well.", exKo: "올해를 잘 마무리하자." },
+  { id: "d7_deserve", day: 7, en: "deserve", pron: "디저브", pos: "동사", ko: "~할 만하다, ~받을 자격이 있다", exEn: "You deserve a good rest today.", exKo: "넌 오늘 푹 쉴 자격이 있어." },
+  { id: "d7_cheer_up", day: 7, en: "cheer up", pron: "치어 업", pos: "동사구", ko: "기운 내다, 응원하다", exEn: "Cheer up, it's almost the weekend!", exKo: "기운 내, 금방 주말이야!" },
+  { id: "d7_proud", day: 7, en: "proud", pron: "프라우드", pos: "형용사", ko: "뿌듯한, 자랑스러운", exEn: "I'm so proud of myself.", exKo: "나 자신한테 진짜 뿌듯해." },
+  { id: "d7_habit", day: 7, en: "habit", pron: "해빗", pos: "명사", ko: "습관", exEn: "Studying ten words is my new habit.", exKo: "단어 10개 외우는 게 내 새 습관이야." }
 ];
 
 const ALL_DAYS = [...new Set(WORDS.map(w => w.day))].sort((a, b) => a - b);
@@ -1249,6 +1290,21 @@ function stopAudio() {
   clearPlayingMark();
 }
 
+/* A missing audio file (e.g. an old Day trimmed out of the Pickle mini-app copy) shows a short notice instead of failing silently. */
+const AUDIO_MISSING_MSG = "이전 Day 오디오는 홈 화면 웹 앱에서 들을 수 있어요";
+let toastTimer = null;
+
+function showToast(msg) {
+  try {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2800);
+  } catch (e) {}
+}
+
 function playAudio(src, btn) {
   try {
     if (btn && activeAudioBtn === btn && !audioEl.paused && !audioEl.ended) {
@@ -1264,7 +1320,10 @@ function playAudio(src, btn) {
     if (btn) btn.classList.add("playing");
     const p = audioEl.play();
     if (p && typeof p.catch === "function") {
-      p.catch(function () { clearPlayingMark(); });
+      p.catch(function (err) {
+        clearPlayingMark();
+        if ((err && err.name === "NotSupportedError") || audioEl.error) showToast(AUDIO_MISSING_MSG);
+      });
     }
   } catch (e) {
     clearPlayingMark();
@@ -1272,7 +1331,10 @@ function playAudio(src, btn) {
 }
 
 audioEl.addEventListener("ended", clearPlayingMark);
-audioEl.addEventListener("error", clearPlayingMark);
+audioEl.addEventListener("error", function () {
+  clearPlayingMark();
+  if (audioEl.error) showToast(AUDIO_MISSING_MSG);
+});
 
 const el = id => document.getElementById(id);
 
