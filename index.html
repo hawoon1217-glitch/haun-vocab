@@ -35,6 +35,8 @@
   --done-soft: #D7F0E5;
   --hard: #B54D3E;
   --hard-soft: #FBE2DD;
+  --mid: #8A6414;
+  --mid-soft: #F5EAD0;
   --line: #C5D9EA;
   --shadow: 0 10px 26px rgba(29, 45, 61, 0.10);
   --shadow-sm: 0 3px 10px rgba(29, 45, 61, 0.06);
@@ -56,6 +58,8 @@
     --done-soft: #1D3B32;
     --hard: #EE8A79;
     --hard-soft: #432724;
+    --mid: #E8C27A;
+    --mid-soft: #3E3320;
     --line: #304457;
     --shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
@@ -967,6 +971,230 @@ html, body {
   transform: translate(-50%, 0);
 }
 
+/* ---------- SRS: today's review banner + due labels ---------- */
+.review-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.review-banner:active {
+  transform: scale(0.98);
+}
+
+.review-banner.has-due {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.review-banner-icon {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.review-banner-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.review-banner-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.review-banner.has-due .review-banner-title {
+  color: var(--accent);
+}
+
+.review-banner-sub {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.review-banner-go {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.review-banner.is-clear .review-banner-go {
+  color: var(--done);
+}
+
+.srs-next {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  min-height: 18px;
+}
+
+.srs-next.due {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.srs-note {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.word-row-srs {
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.word-row-srs.due {
+  color: var(--accent);
+}
+
+/* ---------- Active recall (뜻→영어) ---------- */
+.recall-prompt {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.recall-reveal-btn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.recall-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  animation: recallIn 0.22s ease;
+}
+
+.recall-answer .word-en {
+  font-size: clamp(34px, 8.5vw, 44px);
+}
+
+.recall-answer .example-box {
+  width: 100%;
+}
+
+.recall-grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.recall-grade .btn {
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+.btn-mid {
+  background: var(--mid-soft);
+  color: var(--mid);
+  border-color: var(--mid);
+}
+
+.btn-mid.selected {
+  background: var(--mid);
+  color: #FFFFFF;
+}
+
+@keyframes recallIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Example cloze (예문 빈칸) ---------- */
+.cloze-sentence {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--ink);
+  text-align: left;
+  background: var(--surface-alt);
+  border-radius: 14px;
+  padding: 14px 16px;
+  word-break: keep-all;
+}
+
+.cloze-blank {
+  display: inline-block;
+  min-width: 72px;
+  padding: 0 6px;
+  margin: 0 2px;
+  text-align: center;
+  color: var(--accent);
+  border-bottom: 3px solid var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.cloze-answer-word {
+  display: inline-block;
+  padding: 0 6px;
+  margin: 0 2px;
+  border-radius: 8px;
+  background: var(--done-soft);
+  color: var(--done);
+  font-weight: 800;
+}
+
+.cloze-ko {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: left;
+}
+
+.cloze-tools {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.cloze-tools .hint-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.cloze-tools .hint-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cloze-answer-text {
+  color: var(--ink);
+}
+
 @media (min-width: 640px) {
   .word-list {
     display: grid;
@@ -993,6 +1221,16 @@ html, body {
       <div class="progress-fill" id="progressFill"></div>
     </div>
   </section>
+
+  <!-- SRS: today's review -->
+  <button type="button" class="review-banner" id="reviewBanner" aria-label="오늘의 복습 시작">
+    <span class="review-banner-icon" aria-hidden="true">🔄</span>
+    <span class="review-banner-main">
+      <span class="review-banner-title" id="reviewBannerTitle">오늘의 복습 (0개)</span>
+      <span class="review-banner-sub" id="reviewBannerSub">1·3·7·14일 간격으로 다시 만나요</span>
+    </span>
+    <span class="review-banner-go" id="reviewBannerGo">복습하기 →</span>
+  </button>
 
   <!-- Deck View -->
   <main id="viewDeck" style="display:flex; flex-direction:column; gap:14px;">
@@ -1051,6 +1289,7 @@ html, body {
         <button class="btn btn-hard" id="btnHard">헷갈려요</button>
         <button class="btn btn-done" id="btnDone">외웠어요!</button>
       </div>
+      <div class="srs-next" id="srsNext" aria-live="polite"></div>
 
       <div class="nav-row">
         <button class="btn" id="btnPrev" aria-label="이전 단어">
@@ -1075,6 +1314,8 @@ html, body {
     </div>
     <div class="quiz-mode" role="tablist" aria-label="퀴즈 모드 선택">
       <button type="button" class="mode-btn active" id="modeMeaning" data-mode="meaning" role="tab" aria-selected="true">뜻 퀴즈</button>
+      <button type="button" class="mode-btn" id="modeRecall" data-mode="recall" role="tab" aria-selected="false">뜻→영어</button>
+      <button type="button" class="mode-btn" id="modeCloze" data-mode="cloze" role="tab" aria-selected="false">예문 빈칸</button>
       <button type="button" class="mode-btn" id="modeSpelling" data-mode="spelling" role="tab" aria-selected="false">스펠링</button>
     </div>
 
@@ -1096,6 +1337,69 @@ html, body {
       <div class="quiz-options" id="quizOptions"></div>
       <div class="quiz-feedback hidden" id="quizFeedback"></div>
       <button class="btn hidden" id="btnNextQuiz" style="background:var(--accent); color:var(--accent-ink); border-color:var(--accent);">다음 문제</button>
+    </div>
+
+    <div class="quiz-card hidden" id="quizRecallCard">
+      <div class="card-top">
+        <span class="day-badge" id="recallBadge">Day 1 · 뜻→영어</span>
+        <span class="quiz-meta">
+          <span class="quiz-progress" id="recallProgress">1 / 5</span>
+          <span class="quiz-streak" id="recallScore">연속 0개</span>
+        </span>
+      </div>
+      <div class="card-center" style="padding:10px 0 4px;">
+        <span class="word-pos" id="recallPos">형용사</span>
+        <p class="word-ko" id="recallKo" style="margin-top:10px;">포근한, 아늑한</p>
+        <p class="recall-prompt" id="recallPrompt">머릿속으로 영어 단어를 떠올려 보세요</p>
+      </div>
+      <button type="button" class="btn recall-reveal-btn" id="btnRecallReveal">🙈 정답 확인</button>
+      <div class="recall-answer hidden" id="recallAnswer">
+        <p class="word-en" id="recallEn">cozy</p>
+        <p class="word-pron" id="recallPron">코지</p>
+        <div class="example-box">
+          <p class="ex-en" id="recallExEn">It's so cozy inside!</p>
+          <p class="ex-ko" id="recallExKo">안에 되게 포근하다!</p>
+          <div class="ex-listen-row" style="gap:8px;">
+            <button type="button" class="listen-btn" id="btnRecallWordListen" aria-label="단어 발음 듣기">🔊 단어 듣기</button>
+            <button type="button" class="listen-btn" id="btnRecallExListen" aria-label="예문 발음 듣기">🔊 예문 듣기</button>
+          </div>
+        </div>
+        <div class="recall-grade" id="recallGrade">
+          <button type="button" class="btn btn-hard" id="btnRecallAgain">몰라요</button>
+          <button type="button" class="btn btn-mid" id="btnRecallHard">헷갈려요</button>
+          <button type="button" class="btn btn-done" id="btnRecallGood">알겠어요</button>
+        </div>
+      </div>
+      <div class="quiz-feedback spell-feedback hidden" id="recallFeedback" aria-live="polite"></div>
+      <button type="button" class="btn hidden" id="btnNextRecall" style="background:var(--accent); color:var(--accent-ink); border-color:var(--accent);">다음 문제</button>
+      <div class="spell-space" aria-hidden="true"></div>
+    </div>
+
+    <div class="quiz-card hidden" id="quizClozeCard">
+      <div class="card-top">
+        <span class="day-badge" id="clozeBadge">Day 1 · 예문 빈칸</span>
+        <span class="quiz-meta">
+          <span class="quiz-progress" id="clozeProgress">1 / 5</span>
+          <span class="quiz-streak" id="clozeScore">연속 0개</span>
+        </span>
+      </div>
+      <div class="card-center" style="padding:10px 0 4px;">
+        <p class="cloze-sentence" id="clozeSentence">It's so _____ inside!</p>
+        <p class="cloze-ko" id="clozeKo">안에 되게 포근하다!</p>
+      </div>
+      <form class="spell-form" id="clozeForm" autocomplete="off">
+        <input type="text" class="spell-input" id="clozeInput" placeholder="빈칸에 들어갈 영어를 입력하세요" aria-label="빈칸에 들어갈 영어 입력"
+          autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done">
+        <button type="submit" class="btn spell-submit" id="btnClozeCheck">확인</button>
+      </form>
+      <div class="cloze-tools">
+        <button type="button" class="hint-btn" id="btnClozeHint">힌트(첫 글자)</button>
+        <button type="button" class="hint-btn" id="btnClozeShow">정답 보기</button>
+      </div>
+      <p class="spell-hint hidden" id="clozeHint" aria-live="polite"></p>
+      <div class="quiz-feedback spell-feedback hidden" id="clozeFeedback" aria-live="polite"></div>
+      <button type="button" class="btn hidden" id="btnNextCloze" style="background:var(--accent); color:var(--accent-ink); border-color:var(--accent);">다음 문제</button>
+      <div class="spell-space" aria-hidden="true"></div>
     </div>
 
     <div class="quiz-card hidden" id="quizSpellingCard">
@@ -1130,7 +1434,7 @@ html, body {
         <span class="day-badge" id="resultBadge">Day 1 · 뜻 퀴즈</span>
       </div>
       <div class="result-body">
-        <p class="result-title">한 바퀴 완료!</p>
+        <p class="result-title" id="resultTitle">한 바퀴 완료!</p>
         <p class="result-score" id="resultScore">5 / 5 정답</p>
         <div class="result-missed hidden" id="resultMissed">
           <p class="result-missed-title">다시 볼 단어</p>
@@ -1252,6 +1556,95 @@ function setStatus(id, val) {
   } catch (e) {}
 }
 
+/* ---------- SRS: 1·3·7·14일 간격 복습 (separate key srs_<id>, never replaces w_<id>) ---------- */
+const SRS_INTERVALS = [1, 3, 7, 14]; // step 0→1일, 1→3일, 2→7일, 3→14일(완료)
+const SRS_MAX_STEP = 3;
+
+function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+function dateStr(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayStr() { return dateStr(new Date()); }
+function parseDateStr(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+function addDaysStr(base, n) {
+  const d = parseDateStr(base) || new Date();
+  d.setDate(d.getDate() + n);
+  return dateStr(d);
+}
+function daysFromToday(dateS) {
+  const a = parseDateStr(todayStr());
+  const b = parseDateStr(dateS);
+  if (!a || !b) return null;
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+function getSrsRaw(id) {
+  try {
+    const raw = localStorage.getItem("srs_" + id);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== "object" || !o.due) return null;
+    const step = Math.max(0, Math.min(SRS_MAX_STEP, Number(o.step) || 0));
+    return { step: step, due: String(o.due) };
+  } catch (e) {
+    return null;
+  }
+}
+function setSrs(id, step, due) {
+  try {
+    localStorage.setItem("srs_" + id, JSON.stringify({ step: step, due: due }));
+  } catch (e) {}
+}
+/* Effective SRS state: srs_<id> when saved; otherwise derived read-only from the legacy w_<id>
+   (hard → due today, done → due tomorrow, untouched → none). Nothing is written at load. */
+function getSrs(id) {
+  const raw = getSrsRaw(id);
+  if (raw) return raw;
+  const st = getStatus(id);
+  if (st === "hard") return { step: 0, due: todayStr(), derived: true };
+  if (st === "done") return { step: 0, due: addDaysStr(todayStr(), 1), derived: true };
+  return null;
+}
+function isDueToday(id) {
+  const s = getSrs(id);
+  return !!(s && s.due <= todayStr());
+}
+function dueWordIds() {
+  return WORDS.filter(w => isDueToday(w.id)).map(w => w.id);
+}
+function dueLabel(due) {
+  const d = daysFromToday(due);
+  if (d === null) return "";
+  if (d < 0) return d === -1 ? "어제 복습할 차례였어요" : `${-d}일 지난 복습이에요`;
+  if (d === 0) return "오늘 다시 만나요";
+  if (d === 1) return "내일 다시 만나요";
+  return `${d}일 뒤 다시 만나요`;
+}
+function srsLabel(id) {
+  const s = getSrs(id);
+  if (!s) return "아직 복습 일정이 없어요";
+  return dueLabel(s.due);
+}
+/* grade: "good" (알겠어요) → step +1 (3/7/14일 뒤), "again" (몰라요·헷갈려요) → step 0 (1일 뒤).
+   Also keeps the legacy w_<id> status in sync (done / hard). Returns the new schedule. */
+function gradeSrs(id, grade) {
+  const today = todayStr();
+  const cur = getSrs(id) || { step: 0, due: today };
+  let step, due;
+  if (grade === "good") {
+    step = Math.min(cur.step + 1, SRS_MAX_STEP);
+    due = addDaysStr(today, SRS_INTERVALS[step]);
+    setStatus(id, "done");
+  } else {
+    step = 0;
+    due = addDaysStr(today, SRS_INTERVALS[0]);
+    setStatus(id, "hard");
+  }
+  setSrs(id, step, due);
+  return { step: step, due: due };
+}
+
 let activeTab = "deck";
 let selectedDay = "all";
 let selectedFilter = "all";
@@ -1264,6 +1657,13 @@ let quizAnswered = false;
 let quizMode = "meaning";
 let currentSpellWord = null;
 let spellAnswered = false;
+let currentRecallWord = null;
+let recallAnswered = false;
+let currentClozeWord = null;
+let currentClozeSpan = null;
+let clozeAnswered = false;
+
+const QUIZ_MODE_LABELS = { meaning: "뜻 퀴즈", recall: "뜻→영어", cloze: "예문 빈칸", spelling: "스펠링" };
 
 // Non-repeating shuffle queue for one round (selected Day × current quiz mode).
 let quizQueue = [];        // word ids in the order they appear this round
@@ -1340,7 +1740,11 @@ const el = id => document.getElementById(id);
 
 function getFilteredWords() {
   return WORDS.filter(w => {
-    if (selectedDay !== "all" && w.day !== Number(selectedDay)) return false;
+    if (selectedDay === "review") {
+      if (!isDueToday(w.id)) return false;
+    } else if (selectedDay !== "all" && w.day !== Number(selectedDay)) {
+      return false;
+    }
     const st = getStatus(w.id);
     if (selectedFilter === "done") return st === "done";
     if (selectedFilter === "hard") return st === "hard";
@@ -1360,6 +1764,56 @@ function updateProgress() {
   el("progressText").textContent = `외운 단어 ${doneCount} / ${WORDS.length}`;
   el("hardText").textContent = `헷갈림 ${hardCount}`;
   el("progressFill").style.width = `${Math.round((doneCount / WORDS.length) * 100)}%`;
+  updateReviewBanner();
+  updateReviewChips();
+}
+
+function nextUpcomingDue() {
+  const today = todayStr();
+  let min = null;
+  WORDS.forEach(w => {
+    const s = getSrs(w.id);
+    if (!s) return;
+    if (s.due > today && (!min || s.due < min)) min = s.due;
+  });
+  return min;
+}
+
+function updateReviewBanner() {
+  const btn = el("reviewBanner");
+  if (!btn) return;
+  const n = dueWordIds().length;
+  el("reviewBannerTitle").textContent = `오늘의 복습 (${n}개)`;
+  if (n > 0) {
+    el("reviewBannerSub").textContent = "1·3·7·14일 간격으로 다시 만나요";
+    btn.classList.add("has-due");
+    btn.classList.remove("is-clear");
+    el("reviewBannerGo").textContent = "복습하기 →";
+  } else {
+    const next = nextUpcomingDue();
+    if (next) {
+      const d = daysFromToday(next);
+      el("reviewBannerSub").textContent = `오늘은 다 끝났어요 · 다음 복습은 ${d === 1 ? "내일" : d + "일 뒤"}이에요`;
+    } else {
+      el("reviewBannerSub").textContent = "단어를 외우면 1·3·7·14일 복습이 잡혀요";
+    }
+    btn.classList.remove("has-due");
+    btn.classList.add("is-clear");
+    el("reviewBannerGo").textContent = "완료";
+  }
+}
+
+function updateReviewChips() {
+  const n = dueWordIds().length;
+  document.querySelectorAll("[data-review-chip]").forEach(b => {
+    b.textContent = `오늘의 복습 (${n})`;
+  });
+}
+
+function selectedDayLabel() {
+  if (selectedDay === "all") return "전체 Day";
+  if (selectedDay === "review") return "오늘의 복습";
+  return `Day ${selectedDay}`;
 }
 
 function renderDayChips() {
@@ -1367,8 +1821,10 @@ function renderDayChips() {
   wrap.innerHTML = "";
   const makeChip = (val, label) => {
     const b = document.createElement("button");
+    b.type = "button";
     b.className = "chip" + (String(selectedDay) === String(val) ? " active" : "");
     b.textContent = label;
+    if (val === "review") b.dataset.reviewChip = "1";
     b.onclick = () => {
       applyDayChange(val);
       currentIndex = 0;
@@ -1377,6 +1833,7 @@ function renderDayChips() {
     };
     return b;
   };
+  wrap.appendChild(makeChip("review", `오늘의 복습 (${dueWordIds().length})`));
   wrap.appendChild(makeChip("all", "전체 Day"));
   ALL_DAYS.forEach(d => wrap.appendChild(makeChip(d, `Day ${d}`)));
 }
@@ -1390,22 +1847,33 @@ function renderQuizDayChips() {
     b.type = "button";
     b.className = "chip" + (String(selectedDay) === String(val) ? " active" : "");
     b.textContent = label;
+    if (val === "review") b.dataset.reviewChip = "1";
     b.onclick = () => applyDayChange(val);
     return b;
   };
+  wrap.appendChild(makeChip("review", `오늘의 복습 (${dueWordIds().length})`));
   wrap.appendChild(makeChip("all", "전체 Day"));
   ALL_DAYS.forEach(d => wrap.appendChild(makeChip(d, `Day ${d}`)));
 }
 
-// Day selection is shared by the card deck and the quiz tab (meaning quiz + spelling).
-// Changing it anywhere restarts the quiz question from the newly selected Day.
+// Day selection is shared by the card deck and the quiz tab (all quiz modes).
+// "review" gathers every word due today across all Days. Changing it anywhere restarts the round.
 function applyDayChange(val) {
+  if (val === "review" && dueWordIds().length === 0) {
+    showToast("오늘 복습할 단어는 없어요. 내일 다시 만나요!");
+    return;
+  }
   selectedDay = val;
   stopAudio();
   currentQuizWord = null;
   currentSpellWord = null;
+  currentRecallWord = null;
+  currentClozeWord = null;
+  currentClozeSpan = null;
   quizAnswered = false;
   spellAnswered = false;
+  recallAnswered = false;
+  clozeAnswered = false;
   quizRoundActive = false;
   quizQueue = [];
   quizPos = -1;
@@ -1416,8 +1884,9 @@ function applyDayChange(val) {
   if (activeTab === "quiz") beginRound(getQuizWords().map(w => w.id));
 }
 
-// Words available to the quiz: only the currently selected Day (or all words for "전체 Day").
+// Words available to the quiz: the selected Day, all words for "전체 Day", or today's due words for review.
 function getQuizWords() {
+  if (selectedDay === "review") return WORDS.filter(w => isDueToday(w.id));
   if (selectedDay === "all") return WORDS;
   const d = Number(selectedDay);
   return WORDS.filter(w => w.day === d);
@@ -1449,7 +1918,13 @@ function hideQuizResult() {
 function showActiveQuizCard() {
   hideQuizResult();
   el("quizMeaningCard").classList.toggle("hidden", quizMode !== "meaning");
+  el("quizRecallCard").classList.toggle("hidden", quizMode !== "recall");
+  el("quizClozeCard").classList.toggle("hidden", quizMode !== "cloze");
   el("quizSpellingCard").classList.toggle("hidden", quizMode !== "spelling");
+}
+
+function hideAllQuizCards() {
+  ["quizMeaningCard", "quizRecallCard", "quizClozeCard", "quizSpellingCard"].forEach(id => el(id).classList.add("hidden"));
 }
 
 // Start a fresh round: every word in `ids` appears exactly once, in shuffled order.
@@ -1459,19 +1934,37 @@ function beginRound(ids) {
   quizPos = -1;
   quizCorrectCount = 0;
   quizWrongIds = [];
-  quizRoundActive = true;
   quizRoundKey = quizKey();
   currentQuizWord = null;
   currentSpellWord = null;
+  currentRecallWord = null;
+  currentClozeWord = null;
+  currentClozeSpan = null;
   quizAnswered = false;
   spellAnswered = false;
+  recallAnswered = false;
+  clozeAnswered = false;
+  if (!quizQueue.length) {
+    quizRoundActive = false;
+    showReviewComplete();
+    return;
+  }
+  quizRoundActive = true;
   showActiveQuizCard();
   if (quizMode === "meaning") nextQuiz();
+  else if (quizMode === "recall") nextRecall();
+  else if (quizMode === "cloze") nextCloze();
   else nextSpelling();
 }
 
 function startFullRound() {
-  beginRound(getQuizWords().map(w => w.id));
+  const ids = getQuizWords().map(w => w.id);
+  if (!ids.length && selectedDay === "review") {
+    showToast("오늘 복습할 단어는 다 끝났어요! 🎉");
+    showReviewComplete();
+    return;
+  }
+  beginRound(ids);
 }
 
 function startWrongRound() {
@@ -1482,19 +1975,53 @@ function startWrongRound() {
 
 function ensureQuizRound() {
   if (quizRoundActive && quizRoundKey === quizKey()) return;
-  beginRound(getQuizWords().map(w => w.id));
+  const ids = getQuizWords().map(w => w.id);
+  if (!ids.length && selectedDay === "review") {
+    showReviewComplete();
+    return;
+  }
+  beginRound(ids);
+}
+
+function showReviewComplete() {
+  quizRoundActive = false;
+  quizRoundKey = quizKey();
+  currentQuizWord = null;
+  currentSpellWord = null;
+  currentRecallWord = null;
+  currentClozeWord = null;
+  currentClozeSpan = null;
+  quizAnswered = false;
+  spellAnswered = false;
+  recallAnswered = false;
+  clozeAnswered = false;
+  stopAudio();
+  hideAllQuizCards();
+  el("resultBadge").textContent = "오늘의 복습";
+  el("resultTitle").textContent = "오늘의 복습 완료!";
+  el("resultScore").textContent = "복습할 단어를 모두 마쳤어요 🎉";
+  el("resultMissed").classList.add("hidden");
+  el("btnRetryWrong").classList.add("hidden");
+  el("btnRetryAll").classList.add("hidden");
+  el("quizResultCard").classList.remove("hidden");
 }
 
 function finishRound() {
   quizRoundActive = false;
   currentQuizWord = null;
   currentSpellWord = null;
+  currentRecallWord = null;
+  currentClozeWord = null;
+  currentClozeSpan = null;
   quizAnswered = false;
   spellAnswered = false;
+  recallAnswered = false;
+  clozeAnswered = false;
   stopAudio();
 
-  const dayLabel = selectedDay === "all" ? "전체 Day" : `Day ${selectedDay}`;
-  el("resultBadge").textContent = `${dayLabel} · ${quizMode === "meaning" ? "뜻 퀴즈" : "스펠링"}`;
+  const dayLabel = selectedDayLabel();
+  el("resultBadge").textContent = `${dayLabel} · ${QUIZ_MODE_LABELS[quizMode] || "퀴즈"}`;
+  el("resultTitle").textContent = "한 바퀴 완료!";
   el("resultScore").textContent = `${quizCorrectCount} / ${quizQueue.length} 정답`;
 
   const missedWrap = el("resultMissed");
@@ -1518,9 +2045,9 @@ function finishRound() {
     missedWrap.classList.add("hidden");
   }
   el("btnRetryWrong").classList.toggle("hidden", quizWrongIds.length === 0);
+  el("btnRetryAll").classList.remove("hidden");
 
-  el("quizMeaningCard").classList.add("hidden");
-  el("quizSpellingCard").classList.add("hidden");
+  hideAllQuizCards();
   el("quizResultCard").classList.remove("hidden");
 }
 
@@ -1566,6 +2093,17 @@ function renderDeck() {
   el("cardCounter").textContent = `${currentIndex + 1} / ${list.length}`;
   el("btnPrev").disabled = list.length <= 1;
   el("btnNext").disabled = list.length <= 1;
+
+  const srs = getSrs(w.id);
+  const srsNode = el("srsNext");
+  if (srs) {
+    const dueNow = isDueToday(w.id);
+    srsNode.textContent = dueNow ? "🔄 오늘 복습할 차례예요" : `🔄 다음 복습: ${dueLabel(srs.due)}`;
+    srsNode.classList.toggle("due", dueNow);
+  } else {
+    srsNode.textContent = "🔄 외웠어요!를 누르면 1·3·7·14일 복습 일정이 잡혀요";
+    srsNode.classList.remove("due");
+  }
 }
 
 function renderList() {
@@ -1573,12 +2111,18 @@ function renderList() {
   container.innerHTML = "";
   WORDS.forEach(w => {
     const st = getStatus(w.id);
+    const srsNow = getSrs(w.id);
+    const dueNow = srsNow && isDueToday(w.id);
+    const srsLine = srsNow
+      ? `<div class="word-row-srs${dueNow ? " due" : ""}">🔄 ${dueNow ? "오늘 복습할 차례예요" : dueLabel(srsNow.due)}</div>`
+      : "";
     const row = document.createElement("div");
     row.className = "word-row" + (st === "done" ? " is-done" : st === "hard" ? " is-hard" : "");
     row.innerHTML = `
       <div class="word-row-main">
         <div class="word-row-en">${w.en} <span style="font-size:13px;font-weight:500;color:var(--muted);">(${w.pron})</span></div>
         <div class="word-row-sub">Day ${w.day} · ${w.ko}</div>
+        ${srsLine}
       </div>
       <button type="button" class="row-listen" aria-label="${w.en} 발음 듣기" data-src="audio/${w.id}.mp3">🔊</button>
       <div class="check-circle">${st === "done" ? "✓" : st === "hard" ? "?" : ""}</div>
@@ -1588,8 +2132,8 @@ function renderList() {
       playAudio(e.currentTarget.dataset.src, e.currentTarget);
     };
     row.onclick = () => {
-      const next = st === "done" ? "" : "done";
-      setStatus(w.id, next);
+      if (st === "done") setStatus(w.id, "");
+      else gradeSrs(w.id, "good");
       updateProgress();
       renderList();
       renderDeck();
@@ -1600,6 +2144,8 @@ function renderList() {
 
 function updateScoreDisplays() {
   el("quizScore").textContent = `연속 ${quizStreak}개`;
+  el("recallScore").textContent = `연속 ${quizStreak}개`;
+  el("clozeScore").textContent = `연속 ${quizStreak}개`;
   el("spellScore").textContent = `연속 ${quizStreak}개`;
 }
 
@@ -1639,12 +2185,12 @@ function nextQuiz() {
         btn.classList.add("correct");
         quizStreak++;
         quizCorrectCount++;
-        setStatus(target.id, "done");
+        gradeSrs(target.id, "good");
       } else {
         btn.classList.add("wrong");
         quizStreak = 0;
         quizWrongIds.push(target.id);
-        setStatus(target.id, "hard");
+        gradeSrs(target.id, "again");
         [...box.children].forEach((c, idx) => {
           if (options[idx].id === target.id) c.classList.add("correct");
         });
@@ -1652,9 +2198,11 @@ function nextQuiz() {
       updateScoreDisplays();
       const fb = el("quizFeedback");
       fb.classList.remove("hidden");
+      const srsNow = getSrs(target.id);
+      const srsNote = srsNow ? ` <span class="srs-note">🔄 ${dueLabel(srsNow.due)}</span>` : "";
       fb.innerHTML = ok
-        ? `<strong>정답이에요!</strong> 외운 단어로 체크해 뒀어요.<br>${target.exEn}<br><span style="color:var(--muted);">${target.exKo}</span>`
-        : `<strong>아쉬워요!</strong> 뜻은 <b>${target.ko}</b>예요. 헷갈림으로 표시해 뒀어요.<br>${target.exEn}<br><span style="color:var(--muted);">${target.exKo}</span>`;
+        ? `<strong>정답이에요!</strong> 외운 단어로 체크해 뒀어요.${srsNote}<br>${target.exEn}<br><span style="color:var(--muted);">${target.exKo}</span>`
+        : `<strong>아쉬워요!</strong> 뜻은 <b>${target.ko}</b>예요. 헷갈림으로 표시해 뒀어요.${srsNote}<br>${target.exEn}<br><span style="color:var(--muted);">${target.exKo}</span>`;
       el("btnNextQuiz").classList.remove("hidden");
       updateProgress();
     };
@@ -1725,11 +2273,11 @@ function checkSpelling() {
   if (ok) {
     quizStreak++;
     quizCorrectCount++;
-    setStatus(target.id, "done");
+    gradeSrs(target.id, "good");
   } else {
     quizStreak = 0;
     quizWrongIds.push(target.id);
-    setStatus(target.id, "hard");
+    gradeSrs(target.id, "again");
   }
   updateScoreDisplays();
   updateProgress();
@@ -1737,9 +2285,11 @@ function checkSpelling() {
   const fb = el("spellFeedback");
   fb.classList.remove("hidden");
   fb.classList.add(ok ? "correct" : "wrong");
+  const srsNow = getSrs(target.id);
+  const srsNote = srsNow ? ` <span class="srs-note">🔄 ${dueLabel(srsNow.due)}</span>` : "";
   fb.innerHTML = ok
-    ? `<strong>정답이에요!</strong> 외운 단어로 체크해 뒀어요.<div class="fb-ex"><div class="fb-ex-en">${target.exEn}</div><div class="fb-ex-ko">${target.exKo}</div><button type="button" class="listen-btn fb-listen">🔊 예문 듣기</button></div>`
-    : `<strong>아쉬워요!</strong> 정답은 <span class="spell-answer-reveal">${target.en}</span>이에요. 헷갈림으로 표시해 뒀어요.<div class="fb-ex"><div class="fb-ex-en">${target.exEn}</div><div class="fb-ex-ko">${target.exKo}</div><button type="button" class="listen-btn fb-listen">🔊 예문 듣기</button></div>`;
+    ? `<strong>정답이에요!</strong> 외운 단어로 체크해 뒀어요.${srsNote}<div class="fb-ex"><div class="fb-ex-en">${target.exEn}</div><div class="fb-ex-ko">${target.exKo}</div><button type="button" class="listen-btn fb-listen">🔊 예문 듣기</button></div>`
+    : `<strong>아쉬워요!</strong> 정답은 <span class="spell-answer-reveal">${target.en}</span>이에요. 헷갈림으로 표시해 뒀어요.${srsNote}<div class="fb-ex"><div class="fb-ex-en">${target.exEn}</div><div class="fb-ex-ko">${target.exKo}</div><button type="button" class="listen-btn fb-listen">🔊 예문 듣기</button></div>`;
   const exBtn = fb.querySelector(".fb-listen");
   if (exBtn) {
     exBtn.onclick = e => {
@@ -1750,21 +2300,305 @@ function checkSpelling() {
   el("btnNextSpell").classList.remove("hidden");
 }
 
+/* ---------- Active recall: 한글 뜻 → 영어 떠올리기 (뜻→영어) mode ---------- */
+
+function setRecallGradeButtons(enabled, selected) {
+  ["btnRecallAgain", "btnRecallHard", "btnRecallGood"].forEach(id => {
+    const b = el(id);
+    b.disabled = !enabled;
+    b.classList.toggle("selected", !!selected && selected === id);
+  });
+}
+
+function nextRecall() {
+  if (!quizRoundActive) { ensureQuizRound(); return; }
+  if (quizPos >= quizQueue.length - 1) { finishRound(); return; }
+  quizPos++;
+  const target = wordById(quizQueue[quizPos]);
+  if (!target) { finishRound(); return; }
+  currentRecallWord = target;
+  recallAnswered = false;
+
+  el("recallBadge").textContent = `Day ${target.day} · 뜻→영어`;
+  el("recallProgress").textContent = `${quizPos + 1} / ${quizQueue.length}`;
+  el("recallPos").textContent = target.pos;
+  el("recallKo").textContent = target.ko;
+  el("recallEn").textContent = target.en;
+  el("recallPron").textContent = target.pron;
+  el("recallExEn").textContent = target.exEn;
+  el("recallExKo").textContent = target.exKo;
+
+  el("recallPrompt").classList.remove("hidden");
+  el("btnRecallReveal").classList.remove("hidden");
+  el("recallAnswer").classList.add("hidden");
+  setRecallGradeButtons(true, null);
+  const fb = el("recallFeedback");
+  fb.classList.add("hidden");
+  fb.classList.remove("correct", "wrong");
+  fb.innerHTML = "";
+  el("btnNextRecall").classList.add("hidden");
+  el("btnNextRecall").textContent = quizPos === quizQueue.length - 1 ? "결과 보기" : "다음 문제";
+  updateScoreDisplays();
+}
+
+function revealRecall() {
+  if (!currentRecallWord || recallAnswered) return;
+  el("recallPrompt").classList.add("hidden");
+  el("btnRecallReveal").classList.add("hidden");
+  el("recallAnswer").classList.remove("hidden");
+}
+
+function gradeRecall(grade) {
+  if (!currentRecallWord || recallAnswered) return;
+  recallAnswered = true;
+  const target = currentRecallWord;
+  const res = gradeSrs(target.id, grade);
+  const good = grade === "good";
+  setRecallGradeButtons(false, grade === "good" ? "btnRecallGood" : grade === "hard" ? "btnRecallHard" : "btnRecallAgain");
+  if (good) {
+    quizStreak++;
+    quizCorrectCount++;
+  } else {
+    quizStreak = 0;
+    quizWrongIds.push(target.id);
+  }
+  updateScoreDisplays();
+  updateProgress();
+  const fb = el("recallFeedback");
+  fb.classList.remove("hidden");
+  fb.classList.toggle("correct", good);
+  fb.classList.toggle("wrong", !good);
+  const head = good ? "알겠어요!" : grade === "hard" ? "헷갈려요!" : "몰라요!";
+  fb.innerHTML = `<strong>${head}</strong> <span class="srs-note">🔄 ${dueLabel(res.due)}</span>`;
+  el("btnNextRecall").classList.remove("hidden");
+}
+
+/* ---------- Example cloze: 예문 빈칸 채우기 (Context Cloze) mode ---------- */
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function escapeRegExp(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/* Locate the part of exEn that belongs to the word `en`.
+   1) whole word/phrase, allowing an inflection suffix per token (mess up→messed up, make sense→makes sense, spoiler→spoilers)
+   2) first token's root (figure out → figure in "We'll figure it out!")
+   3) exact word without the suffix wildcard
+   Returns { start, end, answer } or null (caller then falls back to showing `en` as the hint). */
+function findClozeSpan(en, exEn) {
+  const sentence = String(exEn || "");
+  const tokens = String(en || "").trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return null;
+  const tryPattern = pattern => {
+    let m = null;
+    try { m = new RegExp(pattern, "i").exec(sentence); } catch (e) { return null; }
+    if (!m) return null;
+    return { start: m.index, end: m.index + m[0].length, answer: m[0] };
+  };
+  const phrase = tokens.map(t => "\\b" + escapeRegExp(t) + "\\w*\\b").join("\\s+");
+  let hit = tryPattern(phrase);
+  if (hit) return hit;
+  if (tokens.length > 1) {
+    hit = tryPattern("\\b" + escapeRegExp(tokens[0]) + "\\w*\\b");
+    if (hit) return hit;
+  }
+  hit = tryPattern("\\b" + escapeRegExp(String(en || "").trim()) + "\\b");
+  return hit;
+}
+
+function normalizeAnswer(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.!?,;:]+$/g, "");
+}
+
+function clozeAnswerOf(target) {
+  return currentClozeSpan && currentClozeSpan.answer ? currentClozeSpan.answer : target.en;
+}
+
+function renderClozeSentence(target, span, reveal) {
+  const node = el("clozeSentence");
+  node.innerHTML = "";
+  const sentence = target.exEn;
+  if (!span) {
+    node.appendChild(document.createTextNode(sentence + " "));
+    const blank = document.createElement("span");
+    blank.className = reveal ? "cloze-answer-word" : "cloze-blank";
+    blank.textContent = reveal ? target.en : "_____";
+    node.appendChild(blank);
+    return;
+  }
+  const before = sentence.slice(0, span.start);
+  const after = sentence.slice(span.end);
+  if (before) node.appendChild(document.createTextNode(before));
+  const blank = document.createElement("span");
+  if (reveal) {
+    blank.className = "cloze-answer-word";
+    blank.textContent = span.answer;
+  } else {
+    blank.className = "cloze-blank";
+    blank.textContent = "_____";
+  }
+  node.appendChild(blank);
+  if (after) node.appendChild(document.createTextNode(after));
+}
+
+function nextCloze() {
+  if (!quizRoundActive) { ensureQuizRound(); return; }
+  if (quizPos >= quizQueue.length - 1) { finishRound(); return; }
+  quizPos++;
+  const target = wordById(quizQueue[quizPos]);
+  if (!target) { finishRound(); return; }
+  currentClozeWord = target;
+  currentClozeSpan = findClozeSpan(target.en, target.exEn);
+  clozeAnswered = false;
+
+  el("clozeBadge").textContent = `Day ${target.day} · 예문 빈칸`;
+  el("clozeProgress").textContent = `${quizPos + 1} / ${quizQueue.length}`;
+  renderClozeSentence(target, currentClozeSpan, false);
+  el("clozeKo").textContent = target.exKo;
+
+  const input = el("clozeInput");
+  input.value = "";
+  input.disabled = false;
+  input.classList.remove("correct", "wrong");
+  el("btnClozeCheck").disabled = false;
+  el("btnClozeHint").disabled = false;
+  el("btnClozeShow").disabled = false;
+  const h = el("clozeHint");
+  h.textContent = "";
+  h.classList.add("hidden");
+  const fb = el("clozeFeedback");
+  fb.classList.add("hidden");
+  fb.classList.remove("correct", "wrong");
+  fb.innerHTML = "";
+  el("btnNextCloze").classList.add("hidden");
+  el("btnNextCloze").textContent = quizPos === quizQueue.length - 1 ? "결과 보기" : "다음 문제";
+  updateScoreDisplays();
+}
+
+function finishCloze(ok) {
+  if (!currentClozeWord) return;
+  clozeAnswered = true;
+  const target = currentClozeWord;
+  const res = gradeSrs(target.id, ok ? "good" : "again");
+  const input = el("clozeInput");
+  input.disabled = true;
+  input.classList.add(ok ? "correct" : "wrong");
+  el("btnClozeCheck").disabled = true;
+  el("btnClozeHint").disabled = true;
+  el("btnClozeShow").disabled = true;
+  if (ok) {
+    quizStreak++;
+    quizCorrectCount++;
+  } else {
+    quizStreak = 0;
+    quizWrongIds.push(target.id);
+  }
+  updateScoreDisplays();
+  updateProgress();
+  renderClozeSentence(target, currentClozeSpan, true);
+  const answerText = clozeAnswerOf(target);
+  const fb = el("clozeFeedback");
+  fb.classList.remove("hidden");
+  fb.classList.add(ok ? "correct" : "wrong");
+  fb.innerHTML =
+    (ok ? "<strong>정답이에요!</strong> " : "<strong>아쉬워요!</strong> 정답은 ") +
+    `<b class="cloze-answer-text">${escapeHtml(answerText)}</b> <span style="color:var(--muted);font-weight:600;">(${escapeHtml(target.en)} · ${escapeHtml(target.ko)})</span>` +
+    ` <span class="srs-note">🔄 ${dueLabel(res.due)}</span>` +
+    `<div class="fb-ex"><div class="fb-ex-en">${escapeHtml(target.exEn)}</div><div class="fb-ex-ko">${escapeHtml(target.exKo)}</div>` +
+    `<button type="button" class="listen-btn fb-listen" data-kind="ex">🔊 예문 듣기</button>` +
+    `<button type="button" class="listen-btn fb-listen" data-kind="word" style="margin-left:8px;">🔊 단어 듣기</button></div>`;
+  fb.querySelectorAll(".fb-listen").forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      const suffix = b.dataset.kind === "word" ? "" : "_ex";
+      playAudio(`audio/${target.id}${suffix}.mp3`, b);
+    };
+  });
+  el("btnNextCloze").classList.remove("hidden");
+}
+
+function checkCloze() {
+  if (clozeAnswered || !currentClozeWord) return;
+  const input = el("clozeInput");
+  const guess = normalizeAnswer(input.value);
+  if (!guess) {
+    try { input.focus(); } catch (e) {}
+    return;
+  }
+  const answer = normalizeAnswer(clozeAnswerOf(currentClozeWord));
+  finishCloze(guess === answer);
+}
+
+function showClozeAnswer() {
+  if (clozeAnswered || !currentClozeWord) return;
+  finishCloze(false);
+}
+
+function showClozeHint() {
+  if (!currentClozeWord) return;
+  const h = el("clozeHint");
+  if (!currentClozeSpan) h.textContent = `힌트: ${currentClozeWord.en}`;
+  else h.textContent = makeSpellHint(clozeAnswerOf(currentClozeWord).toLowerCase());
+  h.classList.remove("hidden");
+}
+
+
+const MODE_BUTTON_IDS = { meaning: "modeMeaning", recall: "modeRecall", cloze: "modeCloze", spelling: "modeSpelling" };
+
 function setQuizMode(mode) {
   const changed = mode !== quizMode;
   quizMode = mode;
-  el("modeMeaning").classList.toggle("active", mode === "meaning");
-  el("modeSpelling").classList.toggle("active", mode === "spelling");
-  el("modeMeaning").setAttribute("aria-selected", mode === "meaning" ? "true" : "false");
-  el("modeSpelling").setAttribute("aria-selected", mode === "spelling" ? "true" : "false");
+  Object.keys(MODE_BUTTON_IDS).forEach(m => {
+    const b = el(MODE_BUTTON_IDS[m]);
+    if (!b) return;
+    b.classList.toggle("active", mode === m);
+    b.setAttribute("aria-selected", mode === m ? "true" : "false");
+  });
   stopAudio();
   if (changed) {
-    // Switching between 뜻 퀴즈 and 스펠링 always starts a clean new round queue.
+    // Switching quiz modes always starts a clean new round queue.
     quizRoundActive = false;
-    beginRound(getQuizWords().map(w => w.id));
+    const ids = getQuizWords().map(w => w.id);
+    if (!ids.length && selectedDay === "review") showReviewComplete();
+    else beginRound(ids);
   } else if (quizRoundActive) {
     showActiveQuizCard();
   }
+  updateScoreDisplays();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  el("viewDeck").classList.toggle("hidden", tab !== "deck");
+  el("viewQuiz").classList.toggle("hidden", tab !== "quiz");
+  el("viewList").classList.toggle("hidden", tab !== "list");
+  stopAudio();
+  if (tab === "quiz") {
+    ensureQuizRound();
+    updateScoreDisplays();
+  }
+  if (tab === "list") renderList();
+  if (tab === "deck") renderDeck();
+}
+
+function startReview() {
+  if (!dueWordIds().length) {
+    showToast("오늘 복습할 단어는 없어요. 내일 다시 만나요!");
+    return;
+  }
+  if (activeTab !== "quiz") {
+    activeTab = "quiz";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "quiz"));
+    el("viewDeck").classList.add("hidden");
+    el("viewQuiz").classList.remove("hidden");
+    el("viewList").classList.add("hidden");
+    stopAudio();
+  }
+  applyDayChange("review");
   updateScoreDisplays();
 }
 
@@ -1810,7 +2644,41 @@ el("btnSpellListen").addEventListener("click", e => {
 
 // Quiz mode switch
 el("modeMeaning").addEventListener("click", () => setQuizMode("meaning"));
+el("modeRecall").addEventListener("click", () => setQuizMode("recall"));
+el("modeCloze").addEventListener("click", () => setQuizMode("cloze"));
 el("modeSpelling").addEventListener("click", () => setQuizMode("spelling"));
+
+// SRS: today's review banner and its quiz-tab shortcut chip
+el("reviewBanner").onclick = startReview;
+
+// Active recall (뜻→영어)
+el("btnRecallReveal").onclick = revealRecall;
+el("btnRecallAgain").onclick = () => gradeRecall("again");
+el("btnRecallHard").onclick = () => gradeRecall("hard");
+el("btnRecallGood").onclick = () => gradeRecall("good");
+el("btnNextRecall").onclick = nextRecall;
+el("btnRecallWordListen").addEventListener("click", e => {
+  e.stopPropagation();
+  if (currentRecallWord) playAudio(`audio/${currentRecallWord.id}.mp3`, e.currentTarget);
+});
+el("btnRecallExListen").addEventListener("click", e => {
+  e.stopPropagation();
+  if (currentRecallWord) playAudio(`audio/${currentRecallWord.id}_ex.mp3`, e.currentTarget);
+});
+
+// Example cloze (예문 빈칸)
+el("clozeForm").addEventListener("submit", e => {
+  e.preventDefault();
+  checkCloze();
+});
+el("btnClozeHint").onclick = showClozeHint;
+el("btnClozeShow").onclick = showClozeAnswer;
+el("btnNextCloze").onclick = nextCloze;
+el("clozeInput").addEventListener("focus", () => {
+  setTimeout(() => {
+    try { el("clozeInput").scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+  }, 300);
+});
 
 // Spelling test
 el("spellForm").addEventListener("submit", e => {
@@ -1853,13 +2721,13 @@ el("btnDone").onclick = () => {
   if (!list.length) return;
   const w = list[currentIndex];
   const cur = getStatus(w.id);
-  setStatus(w.id, cur === "done" ? "" : "done");
-  updateProgress();
-  if (selectedFilter !== "all" && list.length > 1) {
-    renderDeck();
+  if (cur === "done") {
+    setStatus(w.id, ""); // toggle the legacy status off; the saved srs_ schedule stays
   } else {
-    renderDeck();
+    gradeSrs(w.id, "good"); // 알겠어요: w_ = done, step +1 (3/7/14일 뒤)
   }
+  updateProgress();
+  renderDeck();
 };
 
 el("btnHard").onclick = () => {
@@ -1867,7 +2735,11 @@ el("btnHard").onclick = () => {
   if (!list.length) return;
   const w = list[currentIndex];
   const cur = getStatus(w.id);
-  setStatus(w.id, cur === "hard" ? "" : "hard");
+  if (cur === "hard") {
+    setStatus(w.id, "");
+  } else {
+    gradeSrs(w.id, "again"); // 헷갈려요: w_ = hard, step 0, 1일 뒤
+  }
   updateProgress();
   renderDeck();
 };
@@ -1885,21 +2757,7 @@ document.querySelectorAll("#filterChips .chip").forEach(btn => {
 });
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.onclick = () => {
-    activeTab = btn.dataset.tab;
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    el("viewDeck").classList.toggle("hidden", activeTab !== "deck");
-    el("viewQuiz").classList.toggle("hidden", activeTab !== "quiz");
-    el("viewList").classList.toggle("hidden", activeTab !== "list");
-    stopAudio();
-    if (activeTab === "quiz") {
-      ensureQuizRound();
-      updateScoreDisplays();
-    }
-    if (activeTab === "list") renderList();
-    if (activeTab === "deck") renderDeck();
-  };
+  btn.onclick = () => switchTab(btn.dataset.tab);
 });
 
 el("btnNextQuiz").onclick = nextQuiz;

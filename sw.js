@@ -2,7 +2,7 @@
 // 새 단어나 오디오를 배포할 때는 아래 SW_VERSION만 올리면 오래된 캐시가 자동 정리되고 새 버전이 받아집니다.
 // localStorage의 학습 기록(w_*)은 서비스워커가 건드리지 않습니다.
 
-const SW_VERSION = "v7";
+const SW_VERSION = "v8";
 const CACHE_NAME = "haun-vocab-" + SW_VERSION;
 
 const ASSETS = [
