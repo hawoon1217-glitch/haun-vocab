@@ -2,7 +2,7 @@
 // 새 단어나 오디오를 배포할 때는 아래 SW_VERSION만 올리면 오래된 캐시가 자동 정리되고 새 버전이 받아집니다.
 // localStorage의 학습 기록(w_*)은 서비스워커가 건드리지 않습니다.
 
-const SW_VERSION = "v10";
+const SW_VERSION = "v11";
 const CACHE_NAME = "haun-vocab-" + SW_VERSION;
 
 const ASSETS = [
@@ -151,7 +151,27 @@ const ASSETS = [
   "./audio/d9_countdown.mp3",
   "./audio/d9_countdown_ex.mp3",
   "./audio/d9_goal.mp3",
-  "./audio/d9_goal_ex.mp3"
+  "./audio/d9_goal_ex.mp3",
+  "./audio/d10_wish.mp3",
+  "./audio/d10_wish_ex.mp3",
+  "./audio/d10_toast.mp3",
+  "./audio/d10_toast_ex.mp3",
+  "./audio/d10_celebrate.mp3",
+  "./audio/d10_celebrate_ex.mp3",
+  "./audio/d10_treat.mp3",
+  "./audio/d10_treat_ex.mp3",
+  "./audio/d10_resolution.mp3",
+  "./audio/d10_resolution_ex.mp3",
+  "./audio/d10_keep_up.mp3",
+  "./audio/d10_keep_up_ex.mp3",
+  "./audio/d10_look_back.mp3",
+  "./audio/d10_look_back_ex.mp3",
+  "./audio/d10_let_go.mp3",
+  "./audio/d10_let_go_ex.mp3",
+  "./audio/d10_start_over.mp3",
+  "./audio/d10_start_over_ex.mp3",
+  "./audio/d10_bright.mp3",
+  "./audio/d10_bright_ex.mp3"
 ];
 
 self.addEventListener("install", event => {
